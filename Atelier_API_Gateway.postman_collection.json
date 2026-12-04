@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Atelier API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8085"
+    }
+  ],
+  "item": [
+    {
+      "name": "Candidat - par ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/candidat/1",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "candidat",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Candidat - liste",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/candidat",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "candidat"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Candidat - instance (load balancing)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/candidat/instance",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "candidat",
+            "instance"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Job - par ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/jobs/1",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "jobs",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Job - liste",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/jobs",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "jobs"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Candidat - OpenAPI via Gateway",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/candidat/v3/api-docs",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "candidat",
+            "v3",
+            "api-docs"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Job - OpenAPI via Gateway",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Corps JSON non vide', function () { pm.expect(pm.response.json()).to.not.be.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/jobs/v3/api-docs",
+          "host": [
+            "{{gateway}}"
+          ],
+          "path": [
+            "jobs",
+            "v3",
+            "api-docs"
+          ]
+        }
+      }
+    }
+  ]
+}
