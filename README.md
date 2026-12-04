@@ -6,10 +6,10 @@ Architecture microservices polyglotte (Java, Node.js, Python) : un serveur de d√
 
 - Mouhamed Salem
 - AbdelMalek Louati
-- Souhail Sboui
-- Nayssen Kssissa
 - Ayette Boubaya
 - Mariem Bouglia
+- Souhail Sboui
+- Nayssen Kssissa
 
 ## Architecture
 
