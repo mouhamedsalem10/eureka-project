@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,11 +33,13 @@ public class CandidatController {
     }
 
     @Operation(summary = "Lister les candidats")
+    @PreAuthorize("hasAnyRole('user', 'admin')")
     @GetMapping
     public List<Candidat> findAll() {
         return repository.findAll();
     }
 
+    @PreAuthorize("hasAnyRole('user', 'admin')")
     @Operation(summary = "Port de l'instance qui répond (observer le load balancing de la Gateway)")
     @GetMapping("/instance")
     public Map<String, Object> instance() {
@@ -44,6 +47,7 @@ public class CandidatController {
     }
 
     @Operation(summary = "Récupérer un candidat par ID")
+    @PreAuthorize("hasAnyRole('user', 'admin')")
     @ApiResponse(responseCode = "200", description = "Candidat trouvé")
     @ApiResponse(responseCode = "404", description = "Candidat introuvable")
     @GetMapping("/{id}")
@@ -53,6 +57,7 @@ public class CandidatController {
     }
 
     @Operation(summary = "Créer un candidat")
+    @PreAuthorize("hasRole('admin')")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     public Candidat create(@RequestBody Candidat candidat) {

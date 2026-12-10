@@ -116,6 +116,21 @@ Chaque route = **prédicat (Path) + filtre(s) + URI**. `lb://` demande à Spring
 
 Importer `Atelier_API_Gateway.postman_collection.json` (variable `gateway` = `http://localhost:8085`) : 7 requêtes passant par la Gateway, avec tests sur le statut 200 et le corps JSON.
 
+## Sécurité Keycloak (Atelier 2 : microservice Candidat)
+
+Le microservice **Candidat** est un *OAuth2 Resource Server* : il valide lui-même le JWT émis par Keycloak (realm `JobBoardKeycloack`, client `candidat-service`) et applique les rôles.
+
+| Endpoint | Rôle requis |
+|---|---|
+| `GET /candidat`, `GET /candidat/{id}`, `GET /candidat/instance` | `user` ou `admin` |
+| `POST /candidat` | `admin` |
+| `/actuator/**`, `/v3/api-docs/**`, `/swagger-ui/**` | public |
+
+Utilisateurs de test : **ahmed** (admin) et **amine** (user). Token : Postman → Authorization → OAuth 2.0 → *Password Credentials* (client `candidat-service`, `client_secret` depuis l'onglet Credentials, `token_endpoint` du realm).
+
+- Sans token : `401 Unauthorized` ; avec le rôle `user` sur `POST` : `403 Forbidden`.
+- Un token *Client Credentials* n'a pas de rôle utilisateur : utiliser un token d'utilisateur pour tester les rôles.
+
 ## Structure du dépôt
 
 ```
