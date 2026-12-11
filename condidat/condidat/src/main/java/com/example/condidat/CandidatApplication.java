@@ -1,4 +1,4 @@
-package com.example.candidat;
+package com.example.condidat;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
