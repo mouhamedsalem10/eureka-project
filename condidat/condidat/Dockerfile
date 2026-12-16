@@ -1,4 +1,10 @@
-FROM eclipse-temurin:17
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY . .
+RUN mvn -B -DskipTests package
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-ADD target/condidat-0.0.1-SNAPSHOT.jar condidat.jar
-ENTRYPOINT ["java", "-jar", "/condidat.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

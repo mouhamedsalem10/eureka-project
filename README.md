@@ -55,11 +55,40 @@ Respecter l'ordre : **Eureka d'abord**, puis les microservices, puis la Gateway.
 | 3 | Job | `cd job/job` → `mvnw.cmd spring-boot:run` |
 | 4 | Meeting | `cd meeting` → `npm install` → `node index.js` |
 | 5 | Notification | `cd notification` → `pip install -r requirements.txt` → `$env:PORT=8084; uvicorn main:app --port 8084` |
-| 6 | Gateway | `cd gateway/gateway` → `mvnw.cmd spring-boot:run` |
 
 Sous Linux/macOS, remplacer `mvnw.cmd` par `./mvnw` et `$env:PORT=8084;` par `PORT=8084`.
 
 Dashboard Eureka : <http://localhost:8761>
+
+## Docker Compose
+
+Docker Desktop avec Docker Compose v2 permet de lancer les cinq services présents dans ce dépôt (`eureka`, `candidat`, `job`, `meeting` et `notification`) dans un seul réseau. Ces noms sont utilisés comme hôtes internes ; les services s'enregistrent auprès d'Eureka avec des adresses accessibles depuis les conteneurs. Le module Gateway décrit dans l'architecture ci-dessous n'est pas présent dans cette branche et n'est donc pas lancé par Compose.
+
+```powershell
+docker compose up --build
+```
+
+Les services exposés sont Eureka (`8761`), Candidat (`8081`), Job (`8082`), Meeting (`8083`) et Notification (`8084`). Vérifier l'enregistrement sur <http://localhost:8761>, puis tester les API directement, par exemple `http://localhost:8081/candidats/` et `http://localhost:8083/api/meetings/hello`.
+
+Pour arrêter les conteneurs, utiliser `docker compose down`.
+
+### Publier les images sur Docker Hub
+
+```powershell
+$env:DOCKERHUB_USERNAME = "votre-utilisateur-dockerhub"
+docker login
+docker compose build
+docker compose push
+```
+
+Pour lancer les images publiées sur une machine distante (par exemple KillerCoda), définir `DOCKERHUB_USERNAME`, puis utiliser le fichier sans configuration `build` :
+
+```bash
+export DOCKERHUB_USERNAME=votre-utilisateur-dockerhub
+docker compose -f docker-compose.cloud.yml up -d
+```
+
+Le document PDF de l'atelier est local et exclu de Git.
 
 ### Plusieurs instances (montée en charge)
 
@@ -74,6 +103,8 @@ $env:PORT=8183; node index.js
 > Candidat utilise une base H2 en mémoire : chaque instance possède ses propres données.
 
 ## API Gateway
+
+> Le module Gateway n'est pas présent dans cette branche ; les routes et commandes ci-dessous décrivent l'architecture prévue, mais ne sont pas exécutables dans ce checkout.
 
 Point d'entrée unique : **<http://localhost:8085>**
 

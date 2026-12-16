@@ -1,0 +1,57 @@
+services:
+  eureka:
+    build: ./eureka/eureka
+    image: ${DOCKERHUB_USERNAME:-local}/eureka-project-eureka:1.0
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+  candidat:
+    build: ./condidat/condidat
+    image: ${DOCKERHUB_USERNAME:-local}/eureka-project-candidat:1.0
+    depends_on:
+      - eureka
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  job:
+    build: ./job/job
+    image: ${DOCKERHUB_USERNAME:-local}/eureka-project-job:1.0
+    depends_on:
+      - eureka
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  meeting:
+    build: ./meeting
+    image: ${DOCKERHUB_USERNAME:-local}/eureka-project-meeting:1.0
+    depends_on:
+      - eureka
+    environment:
+      EUREKA_HOST: eureka
+      INSTANCE_HOST: meeting
+      PORT: "8083"
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+
+  notification:
+    build: ./notification
+    image: ${DOCKERHUB_USERNAME:-local}/eureka-project-notification:1.0
+    depends_on:
+      - eureka
+    environment:
+      EUREKA_SERVER: http://eureka:8761/eureka/
+      INSTANCE_HOST: notification
+      PORT: "8084"
+    ports:
+      - "8084:8084"
+    restart: unless-stopped
