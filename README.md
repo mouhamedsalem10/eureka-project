@@ -35,6 +35,7 @@ Architecture microservices polyglotte (Java, Node.js, Python) : un serveur de d�
 | Job | Spring Boot | 8082 | JOB |
 | Meeting | Node.js / Express | 8083 | MEETING |
 | Notification | Python / FastAPI | 8084 | NOTIFICATION |
+| Candidature | Spring Boot + H2 + OpenFeign | 8085 | CANDIDATURE |
 | **API Gateway** | Spring Cloud Gateway | 8085 | GATEWAY |
 
 ## Prérequis
@@ -53,6 +54,7 @@ Respecter l'ordre : **Eureka d'abord**, puis les microservices, puis la Gateway.
 | 1 | Eureka | `cd eureka/eureka` → `mvnw.cmd spring-boot:run` |
 | 2 | Candidat | `cd condidat/condidat` → `mvnw.cmd spring-boot:run` |
 | 3 | Job | `cd job/job` → `mvnw.cmd spring-boot:run` |
+| 3b | Candidature | `cd candidature/candidature` → `mvnw.cmd spring-boot:run` |
 | 4 | Meeting | `cd meeting` → `npm install` → `node index.js` |
 | 5 | Notification | `cd notification` → `pip install -r requirements.txt` → `$env:PORT=8084; uvicorn main:app --port 8084` |
 | 6 | Gateway | `cd gateway/gateway` → `mvnw.cmd spring-boot:run` |
@@ -116,6 +118,76 @@ Chaque route = **prédicat (Path) + filtre(s) + URI**. `lb://` demande à Spring
 
 Importer `Atelier_API_Gateway.postman_collection.json` (variable `gateway` = `http://localhost:8085`) : 7 requêtes passant par la Gateway, avec tests sur le statut 200 et le corps JSON.
 
+## Atelier 3 : Communication synchrone (Eureka + OpenFeign)
+
+Nouveau microservice **Candidature** (`candidature/candidature`, port **8085**, nom Eureka `CANDIDATURE`) : un candidat postule à une offre. Candidature ne stocke que des identifiants (`candidateId`, `jobId`) et **demande** le candidat à CANDIDAT et l'offre à JOB par HTTP, avec **OpenFeign**, en retrouvant les services **par leur nom dans Eureka** (aucune URL ni aucun port en dur).
+
+```
+Client ──► candidature :8085 ──OpenFeign──► candidat :8081   GET /candidat/{id}
+                          └────OpenFeign──► job      :8082   GET /jobs/{id}
+              (adresses résolues par Eureka :8761 + Spring Cloud LoadBalancer)
+```
+
+> Adaptation au dépôt : l'énoncé utilise `/mic1/candidates/{id}` et `/api/jobs/{id}` ; ici les contrôleurs existants sont `/candidat/{id}` et `/jobs/{id}`, les clients Feign pointent donc vers ces chemins. Le microservice **Job** a reçu un champ `available` et `PATCH /jobs/{id}/availability?available=true|false` (nécessaires à la règle 3).
+
+### Clients Feign
+
+| Client | Service Eureka | Appel |
+|---|---|---|
+| `CandidatClient` | `candidat` | `GET /candidat/{id}` |
+| `JobClient` | `job` | `GET /jobs/{id}` |
+
+### API Candidature
+
+| Méthode | URL | Description |
+|---|---|---|
+| GET | `/mic3/candidature/candidat/{id}` | Démonstration : candidat récupéré via Feign |
+| GET | `/mic3/candidature/applications` | Liste (filtres optionnels `candidateId`, `jobId`) |
+| GET | `/mic3/candidature/applications/{id}` | Candidature enrichie (candidat + job, 2 appels Feign) |
+| POST | `/mic3/candidature/applications` | Postuler : `{"candidateId":1,"jobId":1,"motivation":"..."}` |
+| PUT | `/mic3/candidature/applications/{id}` | Modifier la motivation ou la date |
+| DELETE | `/mic3/candidature/applications/{id}` | Retirer une candidature (204) |
+
+Swagger : <http://localhost:8085/swagger-ui.html>
+
+### Règles métier (POST)
+
+| # | Règle | Sinon |
+|---|---|---|
+| 1 | Le candidat doit exister | 404 |
+| 2 | Le job doit exister | 404 |
+| 3 | Le job doit être disponible (`available = true`) | 409 |
+| 4 | Un candidat ne postule qu'une fois au même job (contrainte d'unicité `candidateId, jobId`) | 409 |
+| 5 | `applicationDate` ne peut pas être dans le futur (date du jour par défaut) ; la motivation est obligatoire | 400 |
+
+### Erreurs distantes
+
+| Situation | Exception | Réponse |
+|---|---|---|
+| Candidat ou job introuvable | `FeignException.NotFound` | 404 Not Found |
+| Service arrêté ou absent d'Eureka | `RetryableException` / `FeignException` (503) | 503 Service Unavailable |
+| JSON illisible pour le DTO | `DecodeException` | 502 Bad Gateway |
+
+### Lancer et tester
+
+Ordre : Eureka, Candidat, Job, puis Candidature (attendre ~30 s que CANDIDAT et JOB apparaissent dans le dashboard Eureka).
+
+```bash
+cd candidature/candidature
+mvnw.cmd spring-boot:run
+```
+
+Script de test PowerShell (scénarios 1 à 4 de l'énoncé) : `candidature/tests-atelier3.ps1`. Redémarrer Candidature entre deux exécutions (base H2 en mémoire, sinon le scénario 1 renvoie 409).
+
+| N° | Scénario | Résultat attendu |
+|---|---|---|
+| 1 | Postuler avec un candidat et un job existants | 201 |
+| 2 | Postuler une deuxième fois au même job | 409 |
+| 3 | Fermer le job (`PATCH /jobs/{id}/availability?available=false`) puis postuler | 409 |
+| 4 | Postuler avec un `candidateId` inexistant | 404 |
+| 5 | Arrêter Candidat, attendre son retrait d'Eureka, puis postuler | 503 |
+| 6 | Console de Candidature : lignes `---> GET http://candidat/...` | appels Feign visibles |
+
 ## Structure du dépôt
 
 ```
@@ -123,6 +195,7 @@ Importer `Atelier_API_Gateway.postman_collection.json` (variable `gateway` = `ht
 ├── eureka/eureka/            Serveur de découverte
 ├── condidat/condidat/        Microservice Candidat (JPA + H2)
 ├── job/job/                  Microservice Job
+├── candidature/candidature/  Microservice Candidature (OpenFeign)
 ├── meeting/                  Microservice Node.js
 ├── notification/             Microservice Python
 ├── gateway/gateway/          API Gateway

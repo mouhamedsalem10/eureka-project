@@ -11,10 +11,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,13 +26,17 @@ import org.springframework.web.server.ResponseStatusException;
 @Tag(name = "Job", description = "Gestion des offres d'emploi")
 public class JobController {
 
-    public record Job(Long id, String titre, String entreprise, String ville) {
+    /**
+     * available : une offre fermée (false) n'accepte plus de candidatures (règle 3 de l'atelier 3).
+     * Absent dans le JSON d'un POST, il vaut true.
+     */
+    public record Job(Long id, String titre, String entreprise, String ville, Boolean available) {
     }
 
     private static final List<Job> JOBS = new CopyOnWriteArrayList<>(List.of(
-            new Job(1L, "Développeur Java", "Esprit Tech", "Tunis"),
-            new Job(2L, "Ingénieur DevOps", "CloudCorp", "Sousse"),
-            new Job(3L, "Data Analyst", "DataLab", "Sfax")));
+            new Job(1L, "Développeur Java", "Esprit Tech", "Tunis", true),
+            new Job(2L, "Ingénieur DevOps", "CloudCorp", "Sousse", true),
+            new Job(3L, "Data Analyst", "DataLab", "Sfax", true)));
 
     private static final AtomicLong SEQ = new AtomicLong(3);
 
@@ -63,14 +69,31 @@ public class JobController {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
     }
 
+    @Operation(summary = "Ouvrir ou fermer une offre (available=true|false)")
+    @ApiResponse(responseCode = "200", description = "Disponibilité mise à jour")
+    @ApiResponse(responseCode = "404", description = "Offre introuvable")
+    @PatchMapping("/{id}/availability")
+    public Job updateAvailability(@PathVariable Long id, @RequestParam boolean available) {
+        for (int i = 0; i < JOBS.size(); i++) {
+            Job job = JOBS.get(i);
+            if (job.id().equals(id)) {
+                Job updated = new Job(job.id(), job.titre(), job.entreprise(), job.ville(), available);
+                JOBS.set(i, updated);
+                return updated;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable");
+    }
+
     @Operation(summary = "Créer une offre et notifier les candidats via RabbitMQ")
     @ApiResponse(responseCode = "201", description = "Offre créée")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     public Job create(@RequestBody Job request) {
-        // 1. Sauvegarde (en mémoire)
+        // 1. Sauvegarde (en mémoire) ; une nouvelle offre est disponible par défaut
+        boolean available = request.available() == null || request.available();
         Job saved = new Job(SEQ.incrementAndGet(), request.titre(),
-                request.entreprise(), request.ville());
+                request.entreprise(), request.ville(), available);
         JOBS.add(saved);
 
         // 2. Message simple
