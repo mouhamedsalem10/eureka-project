@@ -1,0 +1,68 @@
+{
+  "realm": "JobBoardKeycloack",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "candidat-service",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "secret-demo",
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false
+    }
+  ],
+  "roles": {
+    "client": {
+      "candidat-service": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "amine",
+      "enabled": true,
+      "email": "amine@test.com",
+      "emailVerified": true,
+      "firstName": "Amine",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "candidat-service": [
+          "user"
+        ]
+      }
+    },
+    {
+      "username": "ahmed",
+      "enabled": true,
+      "email": "ahmed@test.com",
+      "emailVerified": true,
+      "firstName": "Ahmed",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "candidat-service": [
+          "admin"
+        ]
+      }
+    }
+  ]
+}

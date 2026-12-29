@@ -1,0 +1,16 @@
+package com.example.candidature;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.cloud.openfeign.EnableFeignClients;
+
+@SpringBootApplication
+@EnableDiscoveryClient
+@EnableFeignClients // active les clients Feign (CandidatClient, JobClient)
+public class CandidatureApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(CandidatureApplication.class, args);
+    }
+}

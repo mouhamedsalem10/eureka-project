@@ -1,0 +1,87 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8180:8080"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  eureka:
+    build: ./eureka/eureka
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+  candidat:
+    build: ./condidat/condidat
+    depends_on: [eureka, rabbitmq, keycloak]
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka:8761/eureka/"
+      SPRING_RABBITMQ_HOST: "rabbitmq"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: "http://keycloak:8080/realms/JobBoardKeycloack/protocol/openid-connect/certs"
+
+  job:
+    build: ./job/job
+    depends_on: [eureka, rabbitmq]
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka:8761/eureka/"
+      SPRING_RABBITMQ_HOST: "rabbitmq"
+
+  candidature:
+    build: ./candidature/candidature
+    depends_on: [eureka, candidat, job]
+    ports:
+      - "8086:8086"
+    restart: unless-stopped
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka:8761/eureka/"
+
+  meeting:
+    build: ./meeting
+    depends_on: [eureka]
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+    environment:
+      EUREKA_HOST: "eureka"
+      INSTANCE_HOST: "meeting"
+      PORT: "8083"
+
+  notification:
+    build: ./notification
+    depends_on: [eureka]
+    ports:
+      - "8084:8084"
+    restart: unless-stopped
+    environment:
+      EUREKA_SERVER: "http://eureka:8761/eureka/"
+      INSTANCE_HOST: "notification"
+      PORT: "8084"
+
+  gateway:
+    build: ./gateway/gateway
+    depends_on: [eureka, keycloak]
+    ports:
+      - "8085:8085"
+    restart: unless-stopped
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eureka:8761/eureka/"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: "http://keycloak:8080/realms/JobBoardKeycloack/protocol/openid-connect/certs"
