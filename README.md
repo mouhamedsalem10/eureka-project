@@ -1,15 +1,3 @@
-# Projet fusionné : ateliers 6 + 8 (Keycloak) + 9 (Docker Compose)
-
-Démarrage : `docker compose up --build`
-
-- La Gateway (8085) et Candidat (8081) exigent un token Keycloak. La création d'un candidat exige le rôle `admin`.
-- Utilisateurs : `amine` / `password` (user), `ahmed` / `password` (admin).
-- Client : `candidat-service`, secret `secret-demo`. Console Keycloak : `admin` / `admin`.
-- Identifiants de démonstration : à ne pas utiliser en production.
-- Lancement sans Docker : `docker compose up keycloak rabbitmq`, puis les services un par un comme ci-dessous.
-
----
-
 # Atelier Eureka & API Gateway — Applications Web Distribuées
 
 Architecture microservices polyglotte (Java, Node.js, Python) : un serveur de découverte **Eureka** et une **API Gateway** (Spring Cloud Gateway) comme point d'entrée unique.
